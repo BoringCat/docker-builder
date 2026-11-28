@@ -18,8 +18,8 @@ RUN set -x\
  && sha256sum -c <<< "${OPENJDK_FILE_SHA256} /home/mockbuild/sources/${OPENJDK_FILE}"\
  && rpmdev-setuptree\
  && rpm -ivh /home/mockbuild/sources/${OPENJDK_FILE}\
+ && sed -e 's/^%global rpmrelease .*/%global rpmrelease '${RELEASE_TIME}'/' -i /home/mockbuild/rpmbuild/SPECS/java-17-openjdk.spec\
  && rpmspec -D 'dist .el7'\
-    -D "rpmrelease ${RELEASE_TIME}"\
     --without slowdebug\
     --without fastdebug\
     --without system_libs\
