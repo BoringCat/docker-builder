@@ -9,3 +9,5 @@
 *.log
 *.repo
 *.source
+**/coscli_output/
+coscli_output/

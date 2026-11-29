@@ -1,6 +1,13 @@
 ## OpenJDK17 / Centos7 / 17.0.6.0.10 EL9 <!-- omit in toc -->
 
+- [需要的yum源文件](#需要的yum源文件)
 - [经过编译测试的参数](#经过编译测试的参数)
+
+### 需要的yum源文件
+- CentOS-Base.repo
+- epel.repo
+- CentOS-SCLo-scl.repo
+- CentOS-SCLo-scl-rh.repo
 
 ### 经过编译测试的参数
 java-17-openjdk-17.0.6.0.10-3.el9.src.rpm
