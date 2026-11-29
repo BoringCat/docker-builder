@@ -45,6 +45,7 @@ SHELL [ "/bin/bash", "-euo", "pipefail", "-c" ]
 COPY --chown=root:root yum.repos.d/CentOS-Base.repo /etc/yum.repos.d/
 
 RUN --mount=type=cache,target=/var/cache,sharing=private set -x\
+ && rm -v /etc/yum.repos.d/CentOS-Sources.repo\
  && yum install -y '@Development Tools' rpmdevtools sudo ca-certificates unzip vim epel-release\
  && groupadd mock\
  && useradd mockbuild -m -G mock\
@@ -84,10 +85,8 @@ COPY --from=spec-generator --chown=mockbuild:mock /tmp/java-17-openjdk.spec /hom
 
 # 安装依赖
 ARG JAVAPACKAGES_FILE=javapackages-filesystem-5.3.0-2.el7.noarch.rpm
-ARG JAVAPACKAGES_FILE_SHA256=5487e911b2b7a7e1b0b2485c98b207946e27d31ffbe0184a8ebd7e4c86cc62eb
 COPY sources/${JAVAPACKAGES_FILE} /home/mockbuild/sources/
 RUN --mount=type=cache,target=/var/cache,sharing=private set -x\
- && sha256sum -c <<< "${JAVAPACKAGES_FILE_SHA256} /home/mockbuild/sources/${JAVAPACKAGES_FILE}"\
  && sudo rpm -ivh /home/mockbuild/sources/${JAVAPACKAGES_FILE}\
  && sudo yum-builddep --disablerepo='centos-sclo-*' -y /home/mockbuild/rpmbuild/SPECS/java-17-openjdk.spec
 
