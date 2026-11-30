@@ -17,10 +17,16 @@ pushd "$1"
 
 shift
 while [ "$#" -gt 0 ]; do
-    if [ "$#" -eq 1 ] || [ -z "$2" ]; then
+    if [ "$#" -eq 1 ]; then
         build_cmd+=( "--build-arg" "$1" )
+        shift
     else
-        build_cmd+=( "--build-arg" "$1=$2" )
+        if [ -z "$2" ]; then
+            build_cmd+=( "--build-arg" "$1" )
+        else
+            build_cmd+=( "--build-arg" "$1=$2" )
+        fi
+        shift 2
     fi
 done
 
