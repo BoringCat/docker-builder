@@ -1,7 +1,10 @@
 FROM quay.io/centos/centos:7 AS centos7-env
+SHELL [ "/bin/bash", "-euo", "pipefail", "-c" ]
+COPY --chown=root:root yum.repos.d/ /etc/yum.repos.d/
 
-RUN --mount=type=cache,target=/var/cache,sharing=private set -xe\
- && yum install -y '@Development Tools' rpmdevtools sudo ca-certificates unzip wget curl vim epel-release\
+RUN --mount=type=cache,target=/var/cache,sharing=private set -x\
+ && rm -v /etc/yum.repos.d/CentOS-Sources.repo\
+ && yum --disablerepo=epel install -y '@Development Tools' rpmdevtools sudo ca-certificates unzip wget curl vim epel-release\
  && groupadd mock\
  && useradd mockbuild -m -G mock\
  && echo "mockbuild ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/mockbuild\
@@ -13,20 +16,22 @@ WORKDIR /home/mockbuild
 FROM centos7-env AS builder
 
 # # 安装依赖
-# RUN --mount=type=cache,target=/var/cache,sharing=private set -xe\
+# RUN --mount=type=cache,target=/var/cache,sharing=private set -x\
 #  && sudo yum install -y python-devel
 
 # 安装源码包
-ARG COPY_JDK_CONFIGS_SOURCE
-RUN set -xe\
- && rpm -ivh ${COPY_JDK_CONFIGS_SOURCE}
+ARG SOURCE_FILE=copy-jdk-configs-4.0-2.el8.src.rpm
+ARG SOURCE_FILE_SHA256=e661ff2ffef2982970aff79ea7973f208a59ad56818eee66adbe67c02e47d75a
+RUN set -x\
+ && sha256sum -c <<< "${SOURCE_FILE_SHA256} /home/mockbuild/sources/${SOURCE_FILE}"\
+ && rpm -ivh /home/mockbuild/sources/${SOURCE_FILE}
 
 # 安装依赖
-RUN --mount=type=cache,target=/var/cache,sharing=private set -xe\
+RUN --mount=type=cache,target=/var/cache,sharing=private set -x\
  && sudo yum-builddep -y ~/rpmbuild/SPECS/copy-jdk-configs.spec
 
 # 构建
-RUN set -xe\
+RUN set -x\
  && rpmbuild -ba ~/rpmbuild/SPECS/copy-jdk-configs.spec
 
 FROM scratch AS exporter

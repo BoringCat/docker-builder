@@ -1,8 +1,8 @@
 FROM quay.io/centos/centos:7 AS centos7-env
-
+SHELL [ "/bin/bash", "-euo", "pipefail", "-c" ]
 COPY --chown=root:root yum.repos.d/ /etc/yum.repos.d/
 
-RUN --mount=type=cache,target=/var/cache,sharing=private set -xe\
+RUN --mount=type=cache,target=/var/cache,sharing=private set -x\
  && yum --disablerepo=epel install -y '@Development Tools' rpmdevtools sudo tzdata unzip wget curl vim epel-release\
  && groupadd mock\
  && useradd mockbuild -m -G mock\
@@ -25,7 +25,7 @@ COPY sources/ /home/mockbuild/sources/
 #   - el7 的 p11-kit 0.23.5 没有 edk2-cacerts 格式，需从 update-ca-trust 中移除
 ARG SOURCE_FILE=ca-certificates-2026.2.92_v9.0.319-91.3.el9.src.rpm
 ARG SOURCE_FILE_SHA256=d42fa72631d81bd0b636d77eea6431b609c188420d64e56e1a99e2d04e48e689
-RUN set -xe\
+RUN set -x\
  && sha256sum -c <<< "${SOURCE_FILE_SHA256} /home/mockbuild/sources/${SOURCE_FILE}"\
  && rpm -ivh /home/mockbuild/sources/${SOURCE_FILE}\
  && sed -i /home/mockbuild/rpmbuild/SPECS/ca-certificates.spec\
@@ -36,11 +36,11 @@ RUN set -xe\
     -e '/--format=edk2-cacerts/d'
 
 # 安装依赖
-RUN --mount=type=cache,target=/var/cache,sharing=private set -xe\
+RUN --mount=type=cache,target=/var/cache,sharing=private set -x\
  && sudo yum-builddep -y /home/mockbuild/rpmbuild/SPECS/ca-certificates.spec
 
 # 构建
-RUN set -xe\
+RUN set -x\
  && rpmbuild -ba /home/mockbuild/rpmbuild/SPECS/ca-certificates.spec
 
 FROM scratch AS exporter
