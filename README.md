@@ -4,6 +4,10 @@
 ```sh
 docker build --build-arg foo=doo --output 'type=local,dest=./dist/' .
 ```
+或
+```sh
+./build.sh <dir>
+```
 
 ## QA
 - Q: Centos7报 `14: curl#6 - "Could not resolve host: mirrorlist.centos.org; Unknown error"` 怎么办？  
