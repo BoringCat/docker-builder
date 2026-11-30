@@ -22,11 +22,11 @@ RUN --mount=type=cache,target=/var/cache,sharing=private set -xe\
 USER packager
 WORKDIR /home/packager
 
-ARG UNIXBENCH_VERSION=5.1.3
+ARG UNIXBENCH_VERSION=6.0.1
 FROM debian-env AS builder
 COPY --chown=packager:packager debian /home/packager/unixbench-${UNIXBENCH_VERSION}/debian
 
-ARG COMMIT_SHA=a07fcc03264915c624f0e4818993c5b4df3fa703
+ARG COMMIT_SHA=e949d4402f76b4bc9b7b114418faace882f0ef12
 RUN set -xe\
  && wget https://github.com/kdlucas/byte-unixbench/archive/${COMMIT_SHA}.tar.gz -O ~/unixbench_${UNIXBENCH_VERSION}.orig.tar.gz\
  && mkdir deps/\
